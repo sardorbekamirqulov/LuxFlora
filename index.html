@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LuxFlora — Hashamatli gullar</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0E1310;
+    --surface:#161D19;
+    --surface-2:#1D2621;
+    --gold:#C6A15B;
+    --gold-soft:#8B7440;
+    --rose:#D9A9A0;
+    --ivory:#F3ECDF;
+    --sage:#8FA093;
+    --line: rgba(198,161,91,0.25);
+    --radius: 18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ivory);font-family:'Manrope',sans-serif;}
+  body{max-width:480px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:96px;}
+  h1,h2,h3,.serif{font-family:'Cormorant Garamond',serif;}
+  ::selection{background:var(--gold-soft); color:var(--bg);}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative; padding:38px 22px 26px; overflow:hidden;
+    background:
+      radial-gradient(120% 90% at 15% -10%, rgba(198,161,91,0.16), transparent 60%),
+      radial-gradient(100% 80% at 100% 0%, rgba(217,169,160,0.10), transparent 55%),
+      var(--bg);
+    border-bottom:1px solid var(--line);
+  }
+  .hero-eyebrow{
+    font-size:11px; letter-spacing:.28em; text-transform:uppercase; color:var(--sage);
+    display:flex; align-items:center; gap:10px; margin-bottom:14px;
+  }
+  .hero-eyebrow::before{content:"";width:22px;height:1px;background:var(--gold-soft);}
+  .hero h1{font-size:42px; line-height:1.02; font-weight:600; margin:0 0 6px; color:var(--ivory); letter-spacing:.01em;}
+  .hero h1 em{font-style:italic; color:var(--gold); font-weight:500;}
+  .hero p{font-size:14.5px; line-height:1.55; color:#C9C2B4; margin:10px 0 20px; max-width:34ch;}
+
+  .sprig{position:absolute; top:14px; right:14px; width:86px; opacity:.9;}
+
+  .divider{
+    display:flex; align-items:center; gap:10px; margin:6px 0 2px; opacity:.9;
+  }
+  .divider svg{flex:1; height:10px; width:100%; color:var(--gold-soft);}
+
+  /* ---------- Category chips ---------- */
+  .categories{
+    display:flex; gap:8px; padding:16px 18px 4px; overflow-x:auto; scrollbar-width:none;
+  }
+  .categories::-webkit-scrollbar{display:none;}
+  .chip{
+    flex:0 0 auto; padding:8px 16px; border-radius:999px; border:1px solid var(--line);
+    background:var(--surface); color:var(--sage); font-size:12.5px; font-weight:600;
+    letter-spacing:.03em; cursor:pointer; transition:.2s;
+  }
+  .chip.active{background:var(--gold); color:#1A1305; border-color:var(--gold);}
+
+  /* ---------- Catalog ---------- */
+  .catalog{padding:14px 18px 8px; display:flex; flex-direction:column; gap:14px;}
+  .card{
+    display:flex; gap:14px; background:var(--surface); border:1px solid var(--line);
+    border-radius:var(--radius); padding:12px; align-items:center; position:relative;
+  }
+  .thumb{
+    width:78px; height:78px; border-radius:14px; flex:0 0 auto;
+    display:flex; align-items:center; justify-content:center; font-size:30px;
+    background: radial-gradient(80% 80% at 30% 20%, rgba(198,161,91,.28), rgba(217,169,160,.16) 60%, transparent);
+    border:1px solid var(--line);
+  }
+  .card-body{flex:1; min-width:0;}
+  .card-tag{font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--gold-soft); font-weight:700;}
+  .card-title{font-family:'Cormorant Garamond',serif; font-size:19px; font-weight:600; margin:2px 0 4px; color:var(--ivory);}
+  .card-desc{font-size:12px; color:#A9A296; line-height:1.4; margin-bottom:8px;}
+  .card-foot{display:flex; align-items:center; justify-content:space-between;}
+  .price{font-family:'Cormorant Garamond',serif; font-size:18px; color:var(--gold); font-weight:600;}
+  .price sub{font-size:11px; color:var(--sage); font-family:'Manrope',sans-serif; margin-left:2px;}
+
+  .add-btn{
+    width:34px;height:34px;border-radius:50%;border:1px solid var(--gold-soft);
+    background:transparent;color:var(--gold); font-size:18px; display:flex; align-items:center;justify-content:center;
+    cursor:pointer; transition:.15s;
+  }
+  .add-btn:active{transform:scale(.9); background:var(--gold); color:#1A1305;}
+  .qty-control{display:flex; align-items:center; gap:10px; background:var(--surface-2); border-radius:999px; padding:4px 6px;}
+  .qty-control button{width:26px;height:26px;border-radius:50%;border:none;background:var(--gold); color:#1A1305; font-size:14px; font-weight:700; cursor:pointer;}
+  .qty-control span{min-width:16px; text-align:center; font-size:13px; font-weight:700;}
+
+  /* ---------- Cart bar ---------- */
+  .cart-bar{
+    position:fixed; left:0; right:0; bottom:0; max-width:480px; margin:0 auto;
+    background:linear-gradient(180deg, transparent, var(--bg) 30%);
+    padding:14px 18px 18px; display:none;
+  }
+  .cart-bar.show{display:block;}
+  .cart-btn{
+    width:100%; border:none; border-radius:999px; padding:15px 20px;
+    background:linear-gradient(135deg, var(--gold), #a9803f);
+    color:#1A1305; font-weight:700; font-size:14.5px; letter-spacing:.02em;
+    display:flex; align-items:center; justify-content:space-between; cursor:pointer;
+    box-shadow:0 10px 30px rgba(198,161,91,.25);
+  }
+  .cart-btn .count{
+    background:rgba(26,19,5,.18); border-radius:999px; padding:2px 9px; font-size:12px;
+  }
+
+  /* ---------- Drawer / Checkout ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(6,8,7,.62); backdrop-filter:blur(3px);
+    opacity:0; pointer-events:none; transition:.25s; z-index:40;
+  }
+  .overlay.show{opacity:1; pointer-events:auto;}
+  .sheet{
+    position:fixed; left:0; right:0; bottom:0; max-width:480px; margin:0 auto;
+    background:var(--surface); border-radius:22px 22px 0 0; border:1px solid var(--line); border-bottom:none;
+    transform:translateY(100%); transition:.32s cubic-bezier(.2,.8,.2,1); z-index:41;
+    max-height:88vh; overflow-y:auto; padding:20px 20px 26px;
+  }
+  .sheet.show{transform:translateY(0);}
+  .sheet-handle{width:38px; height:4px; background:var(--line); border-radius:99px; margin:0 auto 16px;}
+  .sheet h2{font-size:24px; margin:0 0 14px; color:var(--ivory);}
+  .cart-line{display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--line);}
+  .cart-line .ci-title{flex:1; font-size:13.5px;}
+  .cart-line .ci-price{font-size:13px; color:var(--gold); font-family:'Cormorant Garamond',serif; font-weight:600;}
+  .total-row{display:flex; justify-content:space-between; align-items:center; padding:16px 0 4px; font-size:15px;}
+  .total-row .val{font-family:'Cormorant Garamond',serif; font-size:24px; color:var(--gold); font-weight:700;}
+
+  .field{margin-top:14px;}
+  .field label{display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--sage); margin-bottom:6px;}
+  .field input, .field textarea{
+    width:100%; background:var(--surface-2); border:1px solid var(--line); color:var(--ivory);
+    border-radius:12px; padding:12px 14px; font-size:14px; font-family:'Manrope',sans-serif; resize:none;
+  }
+  .field input:focus, .field textarea:focus{outline:none; border-color:var(--gold-soft);}
+
+  .submit-btn{
+    width:100%; margin-top:20px; border:none; border-radius:999px; padding:16px;
+    background:linear-gradient(135deg, var(--gold), #a9803f); color:#1A1305;
+    font-weight:700; font-size:15px; cursor:pointer;
+  }
+  .submit-btn:disabled{opacity:.5;}
+
+  /* success seal */
+  .success{
+    position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center;
+    background:rgba(6,8,7,.82); flex-direction:column; text-align:center; padding:30px;
+  }
+  .success.show{display:flex;}
+  .seal{
+    width:96px; height:96px; border-radius:50%; border:2px solid var(--gold);
+    display:flex; align-items:center; justify-content:center; margin-bottom:18px;
+    box-shadow:0 0 0 6px rgba(198,161,91,.12);
+    animation: pop .5s cubic-bezier(.2,.9,.3,1.4);
+  }
+  @keyframes pop{from{transform:scale(.4); opacity:0;} to{transform:scale(1); opacity:1;}}
+  .success h3{font-size:26px; margin:0 0 8px; color:var(--ivory);}
+  .success p{font-size:13.5px; color:#B9B2A4; max-width:28ch; line-height:1.5;}
+  .success button{margin-top:22px; background:none; border:1px solid var(--line); color:var(--sage); padding:10px 22px; border-radius:999px; font-size:13px; cursor:pointer;}
+
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important;} }
+</style>
+</head>
+<body>
+
+  <div class="hero">
+    <svg class="sprig" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M50 90 C50 60 40 45 50 10" stroke="#C6A15B" stroke-width="1" opacity=".55"/>
+      <ellipse cx="45" cy="30" rx="9" ry="16" transform="rotate(-30 45 30)" fill="#D9A9A0" opacity=".35"/>
+      <ellipse cx="58" cy="42" rx="9" ry="16" transform="rotate(25 58 42)" fill="#8FA093" opacity=".3"/>
+      <ellipse cx="42" cy="58" rx="8" ry="14" transform="rotate(-15 42 58)" fill="#C6A15B" opacity=".3"/>
+    </svg>
+    <div class="hero-eyebrow">LuxFlora · Toshkent</div>
+    <h1>Har bir gul<br><em>bir hikoya</em></h1>
+    <p>Qo'lda terilgan, kuniga taro'ldiriladigan hashamatli buketlar — bugun shahar bo'ylab yetkazib beramiz.</p>
+  </div>
+
+  <div class="categories" id="categories"></div>
+  <div class="catalog" id="catalog"></div>
+
+  <div class="cart-bar" id="cartBar">
+    <button class="cart-btn" id="openCart">
+      <span>Savatni ko'rish</span>
+      <span class="count" id="cartCount">0</span>
+    </button>
+  </div>
+
+  <div class="overlay" id="overlay"></div>
+
+  <div class="sheet" id="cartSheet">
+    <div class="sheet-handle"></div>
+    <h2>Savatingiz</h2>
+    <div id="cartLines"></div>
+    <div class="total-row"><span>Jami</span><span class="val" id="cartTotal">0 so'm</span></div>
+
+    <div class="field"><label>Ismingiz</label><input id="fName" type="text" placeholder="Ism Familiya"></div>
+    <div class="field"><label>Telefon raqam</label><input id="fPhone" type="tel" placeholder="+998 90 123 45 67"></div>
+    <div class="field"><label>Yetkazib berish manzili</label><input id="fAddress" type="text" placeholder="Shahar, ko'cha, uy"></div>
+    <div class="field"><label>Sana va vaqt</label><input id="fTime" type="text" placeholder="Masalan: bugun, soat 18:00"></div>
+    <div class="field"><label>Otkritkaga yozuv (ixtiyoriy)</label><textarea id="fNote" rows="2" placeholder="Tabrik matni..."></textarea></div>
+
+    <button class="submit-btn" id="submitOrder">Buyurtmani yuborish</button>
+  </div>
+
+  <div class="success" id="successScreen">
+    <div class="seal">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#C6A15B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <h3>Buyurtma qabul qilindi</h3>
+    <p>Rahmat! Menejerimiz tez orada siz bilan bog'lanadi va yetkazib berish tafsilotlarini aniqlashtiradi.</p>
+    <button id="closeSuccess">Yopish</button>
+  </div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+const PRODUCTS = [
+  {id:'p1', cat:'buket', icon:'🌹', tag:'Bestseller', title:"Qizil ehtiros", desc:'25 dona Ekvador atirguli, qora kraft o‘rov', price:850000},
+  {id:'p2', cat:'buket', icon:'🌷', tag:'Yangi', title:'Bahor pichirlashi', desc:'Aralash lolalar, eukalipt bilan', price:420000},
+  {id:'p3', cat:'quti', icon:'🎁', tag:'Premium', title:'Velvet Box', desc:'Baxmal qutida pionlar, oltin lenta', price:1250000},
+  {id:'p4', cat:'quti', icon:'🌼', tag:'', title:'Quyosh qutisi', desc:'Sarg‘ish gullar, kraft quti', price:390000},
+  {id:'p5', cat:'yakka', icon:'🌸', tag:'', title:'Yakka pion', desc:'Bitta hashamatli pion, o‘rov bilan', price:95000},
+  {id:'p6', cat:'yakka', icon:'🥀', tag:'', title:'Yakka atirgul', desc:'Premium uzun bandli atirgul', price:65000},
+  {id:'p7', cat:'nikoh', icon:'💐', tag:'Sovg‘a', title:'Nikoh buketi Ivory', desc:'Oq pion va atirgul, ipak lenta', price:1650000},
+  {id:'p8', cat:'nikoh', icon:'🤍', tag:'', title:'Ayg‘oqchi buket', desc:'Kelin uchun mini nusxa buket', price:280000},
+];
+
+const CATS = [
+  {id:'all', label:'Barchasi'},
+  {id:'buket', label:'Buketlar'},
+  {id:'quti', label:'Quti gullar'},
+  {id:'yakka', label:'Yakka gul'},
+  {id:'nikoh', label:'Nikoh'},
+];
+
+let activeCat = 'all';
+let cart = {}; // id -> qty
+
+function fmt(n){ return n.toLocaleString('ru-RU').replace(/,/g,' ') + " so'm"; }
+
+function renderCategories(){
+  const el = document.getElementById('categories');
+  el.innerHTML = CATS.map(c => `<div class="chip ${c.id===activeCat?'active':''}" data-cat="${c.id}">${c.label}</div>`).join('');
+  el.querySelectorAll('.chip').forEach(chip=>{
+    chip.onclick = ()=>{ activeCat = chip.dataset.cat; renderCategories(); renderCatalog(); };
+  });
+}
+
+function renderCatalog(){
+  const el = document.getElementById('catalog');
+  const items = PRODUCTS.filter(p => activeCat==='all' || p.cat===activeCat);
+  el.innerHTML = items.map(p=>{
+    const qty = cart[p.id] || 0;
+    return `
+    <div class="card">
+      <div class="thumb">${p.icon}</div>
+      <div class="card-body">
+        ${p.tag ? `<div class="card-tag">${p.tag}</div>` : ''}
+        <div class="card-title">${p.title}</div>
+        <div class="card-desc">${p.desc}</div>
+        <div class="card-foot">
+          <div class="price">${(p.price/1000).toLocaleString('ru-RU')}<sub>ming so'm</sub></div>
+          <div id="ctrl-${p.id}">
+            ${qty>0 ? qtyHtml(p.id, qty) : `<button class="add-btn" data-add="${p.id}">+</button>`}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  el.querySelectorAll('[data-add]').forEach(btn=>{
+    btn.onclick = ()=>{ cart[btn.dataset.add] = 1; updateCartUI(); renderCatalog(); };
+  });
+  el.querySelectorAll('[data-inc]').forEach(btn=> btn.onclick = ()=>{ cart[btn.dataset.inc]++; updateCartUI(); renderCatalog(); });
+  el.querySelectorAll('[data-dec]').forEach(btn=> btn.onclick = ()=>{
+    const id = btn.dataset.dec; cart[id]--; if(cart[id]<=0) delete cart[id];
+    updateCartUI(); renderCatalog();
+  });
+}
+
+function qtyHtml(id, qty){
+  return `<div class="qty-control">
+    <button data-dec="${id}">–</button><span>${qty}</span><button data-inc="${id}">+</button>
+  </div>`;
+}
+
+function cartItems(){
+  return Object.entries(cart).map(([id,qty])=>{
+    const p = PRODUCTS.find(x=>x.id===id);
+    return {...p, qty};
+  });
+}
+function cartTotal(){ return cartItems().reduce((s,i)=>s+i.price*i.qty,0); }
+function cartCount(){ return Object.values(cart).reduce((s,q)=>s+q,0); }
+
+function updateCartUI(){
+  const count = cartCount();
+  document.getElementById('cartBar').classList.toggle('show', count>0);
+  document.getElementById('cartCount').textContent = count;
+}
+
+function renderCartSheet(){
+  const lines = cartItems();
+  document.getElementById('cartLines').innerHTML = lines.map(i=>`
+    <div class="cart-line">
+      <span>${i.icon}</span>
+      <span class="ci-title">${i.title} × ${i.qty}</span>
+      <span class="ci-price">${fmt(i.price*i.qty)}</span>
+    </div>
+  `).join('') || '<p style="color:#8a8578;font-size:13px;">Savat bo‘sh</p>';
+  document.getElementById('cartTotal').textContent = fmt(cartTotal());
+}
+
+const overlay = document.getElementById('overlay');
+const sheet = document.getElementById('cartSheet');
+
+function openSheet(){ renderCartSheet(); overlay.classList.add('show'); sheet.classList.add('show'); }
+function closeSheet(){ overlay.classList.remove('show'); sheet.classList.remove('show'); }
+
+document.getElementById('openCart').onclick = openSheet;
+overlay.onclick = closeSheet;
+
+document.getElementById('submitOrder').onclick = ()=>{
+  const name = document.getElementById('fName').value.trim();
+  const phone = document.getElementById('fPhone').value.trim();
+  const address = document.getElementById('fAddress').value.trim();
+  const time = document.getElementById('fTime').value.trim();
+  const note = document.getElementById('fNote').value.trim();
+
+  if(cartCount()===0){ tg?.showAlert ? tg.showAlert('Savat bo‘sh') : alert('Savat bo‘sh'); return; }
+  if(!name || !phone || !address){
+    tg?.showAlert ? tg.showAlert('Ism, telefon va manzilni to‘ldiring') : alert('Ism, telefon va manzilni to‘ldiring');
+    return;
+  }
+
+  const order = {
+    type: 'luxflora_order',
+    items: cartItems().map(i=>({title:i.title, qty:i.qty, price:i.price})),
+    total: cartTotal(),
+    customer: { name, phone, address, time, note }
+  };
+
+  if (tg && tg.sendData) {
+    tg.sendData(JSON.stringify(order));
+  }
+
+  closeSheet();
+  document.getElementById('successScreen').classList.add('show');
+  cart = {};
+  updateCartUI();
+  renderCatalog();
+};
+
+document.getElementById('closeSuccess').onclick = ()=>{
+  document.getElementById('successScreen').classList.remove('show');
+  if (tg && tg.close) tg.close();
+};
+
+renderCategories();
+renderCatalog();
+updateCartUI();
+</script>
+</body>
+</html>
